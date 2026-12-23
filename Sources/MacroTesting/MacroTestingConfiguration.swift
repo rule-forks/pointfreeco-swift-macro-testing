@@ -114,7 +114,6 @@ private func _assertMacro(
     #endif
     _withMacroTesting(indentationWidth: indentationWidth, record: record, macros: macros) {
         guard let macros, !macros.isEmpty else {
-            // swiftlint:disable no_xctestcase_subclass
             recordIssue(
                 """
                 No macros configured for this assertion. Pass a mapping to this function, e.g.:
@@ -137,7 +136,6 @@ private func _assertMacro(
                 line: line,
                 column: column
             )
-            // swiftlint:enable no_xctestcase_subclass
             return
         }
         do {
