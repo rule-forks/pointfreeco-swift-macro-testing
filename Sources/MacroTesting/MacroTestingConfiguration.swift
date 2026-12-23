@@ -444,7 +444,7 @@ extension FixIt.Change {
                 )
 
             @unknown default:
-                fatalError("Unknown kind of source edit")
+                unknownSourceEdit()
         #endif
         }
     }
@@ -710,4 +710,11 @@ private let prefix = "\u{2007}"
 
 extension MacroTestingConfiguration {
     @TaskLocal static var current = Self()
+}
+
+private func unknownSourceEdit(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("Unknown kind of source edit", file: file, line: line)
 }
