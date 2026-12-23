@@ -1,3 +1,5 @@
+// swift-linter:disable:next xctest import
+// REASON: XCTest callers get their failures through XCTFail, as the upstream records them.
 import XCTest
 
 #if canImport(Testing)
