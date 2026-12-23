@@ -29,7 +29,7 @@ SwiftPM names a package by the last part of its URL, so the `package:` name chan
 swift package config set-mirror --original https://github.com/pointfreeco/swift-macro-testing --mirror https://github.com/rule-forks/pointfreeco-swift-macro-testing
 ```
 
-A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.2 proved on 14 December 2026 that SwiftPM resolves these lines, with the mirror, into one package graph. It was not built there, because its dependency pointfreeco-swift-snapshot-testing does not build on Linux.
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 proved on 23 December 2026 that these lines build and run a macro test, with and without the mirror.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
