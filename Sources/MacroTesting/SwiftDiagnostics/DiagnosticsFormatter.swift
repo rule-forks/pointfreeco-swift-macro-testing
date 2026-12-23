@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift.org open source project
 //
@@ -8,7 +8,7 @@
 // See https://swift.org/LICENSE.txt for license information
 // See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // Changed by rule.codes from the original. The changes are in the history of this repository.
 
@@ -209,9 +209,9 @@ struct DiagnosticsFormatter {
             let header = colorizeBufferOutline("===")
             let firstLine =
                 1
-                + (annotatedSourceLines.enumerated().first { _, sourceLine in
+                + (annotatedSourceLines.firstIndex { sourceLine in
                     !sourceLine.isFreeOfAnnotations
-                }?.offset ?? 0)
+                } ?? 0)
 
             annotatedSource.append("\(indentString)\(header) \(fileName):\(firstLine) \(header)\n")
         }
