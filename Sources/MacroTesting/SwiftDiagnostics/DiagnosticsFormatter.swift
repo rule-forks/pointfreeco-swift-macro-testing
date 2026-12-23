@@ -160,7 +160,6 @@ extension DiagnosticsFormatter {
     }
 
     func annotatedSource(
-        fileName: String?,
         tree: some SyntaxProtocol,
         diags: [Diagnostic],
         context: BasicMacroExpansionContext,
@@ -169,14 +168,16 @@ extension DiagnosticsFormatter {
         sourceLocationConverter: SourceLocationConverter? = nil
     ) -> String {
         let slc =
-            sourceLocationConverter ?? SourceLocationConverter(fileName: fileName ?? "", tree: tree)
+            sourceLocationConverter ?? SourceLocationConverter(fileName: "", tree: tree)
 
         var annotatedSourceLines = [AnnotatedSourceLine]()
 
+        let diagsByLine = Dictionary(grouping: diags) { diag in
+            diag.location(converter: slc).line
+        }
+
         for (sourceLineIndex, sourceLine) in slc.sourceLines.enumerated() {
-            let diagsForLine = diags.filter { diag in
-                return diag.location(converter: slc).line == (sourceLineIndex + 1)
-            }
+            let diagsForLine = diagsByLine[sourceLineIndex + 1] ?? []
             let suffixText = suffixTexts.compactMap { position, text in
                 if slc.location(for: position).line == (sourceLineIndex + 1) {
                     return text
@@ -206,28 +207,16 @@ extension DiagnosticsFormatter {
 
         var annotatedSource = ""
 
-        if let fileName {
-            let header = colorizeBufferOutline("===")
-            let firstLine =
-                1
-                + (annotatedSourceLines.enumerated().first { _, sourceLine in
-                    !sourceLine.isFreeOfAnnotations
-                }?.offset ?? 0)
-
-            annotatedSource.append("\(indentString)\(header) \(fileName):\(firstLine) \(header)\n")
-        }
-
         var hasLineBeenSkipped = false
+
+        var pendingRanges = rangesToPrint.mergingOverlappingRanges()[...]
 
         let maxNumberOfDigits = String(annotatedSourceLines.count).count
 
         for (lineIndex, annotatedLine) in annotatedSourceLines.enumerated() {
             let lineNumber = lineIndex + 1
-            guard
-                rangesToPrint.contains(where: { range in
-                    range.contains(lineNumber)
-                })
-            else {
+            pendingRanges = pendingRanges.drop { $0.upperBound <= lineNumber }
+            guard pendingRanges.first?.contains(lineNumber) == true else {
                 hasLineBeenSkipped = true
                 continue
             }
@@ -318,7 +307,6 @@ extension DiagnosticsFormatter {
         context: BasicMacroExpansionContext
     ) -> String {
         return annotatedSource(
-            fileName: nil,
             tree: tree,
             diags: diags,
             context: context,
