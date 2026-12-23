@@ -60,15 +60,11 @@ struct DiagnosticsFormatter {
 
 extension DiagnosticsFormatter {
 
-    private struct AnnotatedSourceLine {
+    fileprivate struct AnnotatedSourceLine {
         var diagnostics: [Diagnostic]
         var sourceString: String
 
         var suffixText: String
-
-        var isFreeOfAnnotations: Bool {
-            return diagnostics.isEmpty && suffixText.isEmpty
-        }
     }
 
     static func annotatedSource(
@@ -347,5 +343,11 @@ extension DiagnosticsFormatter {
 
     func colorizeBufferOutline(_ text: String) -> String {
         colorizeIfRequested(text, annotation: .bufferOutline)
+    }
+}
+
+extension DiagnosticsFormatter.AnnotatedSourceLine {
+    var isFreeOfAnnotations: Bool {
+        return diagnostics.isEmpty && suffixText.isEmpty
     }
 }
