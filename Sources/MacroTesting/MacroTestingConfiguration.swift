@@ -1,5 +1,5 @@
 public import InlineSnapshotTesting
-@_spi(Internals) @preconcurrency import SnapshotTesting
+@_spi(Internals) import SnapshotTesting
 import SwiftDiagnostics
 import SwiftOperators
 import SwiftParser
@@ -339,7 +339,7 @@ private func _assertMacro(
                 )
             }
 
-            if allDiagnostics.filter({ $0.diagMessage.severity == .error }).isEmpty {
+            if !allDiagnostics.contains(where: { $0.diagMessage.severity == .error }) {
                 offset += 1
                 assertInlineSnapshot(
                     of: expandedSourceFile.description.trimmingCharacters(in: .newlines),
@@ -444,7 +444,7 @@ extension FixIt.Change {
                 )
 
             @unknown default:
-                fatalError()
+                fatalError("Unknown kind of source edit")
         #endif
         }
     }
@@ -615,50 +615,51 @@ extension Snapshotting where Value == String, Format == String {
         pathExtension: "txt",
         diffing: Diffing.diff(
             toData: { Data($0.utf8) },
-            fromData: { String(decoding: $0, as: UTF8.self) }
-        ) { old, new in
-            guard old != new else { return nil }
+            fromData: { String(decoding: $0, as: UTF8.self) },
+            diffV2: { old, new in
+                guard old != new else { return nil }
 
-            let newLines = new.split(separator: "\n", omittingEmptySubsequences: false)
+                let newLines = new.split(separator: "\n", omittingEmptySubsequences: false)
 
-            let oldLines = old.split(separator: "\n", omittingEmptySubsequences: false)
-            let difference = newLines.difference(from: oldLines)
+                let oldLines = old.split(separator: "\n", omittingEmptySubsequences: false)
+                let difference = newLines.difference(from: oldLines)
 
-            var result = ""
+                var result = ""
 
-            var insertions = [Int: Substring]()
-            var removals = [Int: Substring]()
+                var insertions = [Int: Substring]()
+                var removals = [Int: Substring]()
 
-            for change in difference {
-                switch change {
-                case .insert(let offset, let element, _):
-                    insertions[offset] = element
+                for change in difference {
+                    switch change {
+                    case .insert(let offset, let element, _):
+                        insertions[offset] = element
 
-                case .remove(let offset, let element, _):
-                    removals[offset] = element
+                    case .remove(let offset, let element, _):
+                        removals[offset] = element
+                    }
                 }
-            }
 
-            var oldLine = 0
-            var newLine = 0
+                var oldLine = 0
+                var newLine = 0
 
-            while oldLine < oldLines.count || newLine < newLines.count {
-                if let removal = removals[oldLine] {
-                    result += "\(oldPrefix) \(removal)\n"
-                    oldLine += 1
-                } else if let insertion = insertions[newLine] {
-                    result += "\(newPrefix) \(insertion)\n"
-                    newLine += 1
-                } else {
-                    result += "\(prefix) \(oldLines[oldLine])\n"
-                    oldLine += 1
-                    newLine += 1
+                while oldLine < oldLines.count || newLine < newLines.count {
+                    if let removal = removals[oldLine] {
+                        result += "\(oldPrefix) \(removal)\n"
+                        oldLine += 1
+                    } else if let insertion = insertions[newLine] {
+                        result += "\(newPrefix) \(insertion)\n"
+                        newLine += 1
+                    } else {
+                        result += "\(prefix) \(oldLines[oldLine])\n"
+                        oldLine += 1
+                        newLine += 1
+                    }
                 }
-            }
 
-            let attachment = DiffAttachment.data(Data(result.utf8), name: "difference.patch")
-            return (result, [attachment])
-        }
+                let attachment = DiffAttachment.data(Data(result.utf8), name: "difference.patch")
+                return (result, [attachment])
+            }
+        )
     )
 }
 

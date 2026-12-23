@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift.org open source project
 //
@@ -8,7 +8,7 @@
 // See https://swift.org/LICENSE.txt for license information
 // See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // Changed by rule.codes from the original. The changes are in the history of this repository.
 
@@ -170,10 +170,12 @@ struct DiagnosticsFormatter {
 
         var annotatedSourceLines = [AnnotatedSourceLine]()
 
+        let diagsByLine = Dictionary(grouping: diags) { diag in
+            diag.location(converter: slc).line
+        }
+
         for (sourceLineIndex, sourceLine) in slc.sourceLines.enumerated() {
-            let diagsForLine = diags.filter { diag in
-                return diag.location(converter: slc).line == (sourceLineIndex + 1)
-            }
+            let diagsForLine = diagsByLine[sourceLineIndex + 1] ?? []
             let suffixText = suffixTexts.compactMap { position, text in
                 if slc.location(for: position).line == (sourceLineIndex + 1) {
                     return text
@@ -207,24 +209,23 @@ struct DiagnosticsFormatter {
             let header = colorizeBufferOutline("===")
             let firstLine =
                 1
-                + (annotatedSourceLines.enumerated().first { _, sourceLine in
+                + (annotatedSourceLines.firstIndex { sourceLine in
                     !sourceLine.isFreeOfAnnotations
-                }?.offset ?? 0)
+                } ?? 0)
 
             annotatedSource.append("\(indentString)\(header) \(fileName):\(firstLine) \(header)\n")
         }
 
         var hasLineBeenSkipped = false
 
+        var pendingRanges = rangesToPrint.mergingOverlappingRanges()[...]
+
         let maxNumberOfDigits = String(annotatedSourceLines.count).count
 
         for (lineIndex, annotatedLine) in annotatedSourceLines.enumerated() {
             let lineNumber = lineIndex + 1
-            guard
-                rangesToPrint.contains(where: { range in
-                    range.contains(lineNumber)
-                })
-            else {
+            pendingRanges = pendingRanges.drop { $0.upperBound <= lineNumber }
+            guard pendingRanges.first?.contains(lineNumber) == true else {
                 hasLineBeenSkipped = true
                 continue
             }
