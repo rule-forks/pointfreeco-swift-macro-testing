@@ -339,7 +339,7 @@ private func _assertMacro(
                 )
             }
 
-            if allDiagnostics.filter({ $0.diagMessage.severity == .error }).isEmpty {
+            if !allDiagnostics.contains(where: { $0.diagMessage.severity == .error }) {
                 offset += 1
                 assertInlineSnapshot(
                     of: expandedSourceFile.description.trimmingCharacters(in: .newlines),
