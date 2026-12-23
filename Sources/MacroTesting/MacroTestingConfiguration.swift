@@ -446,7 +446,7 @@ extension FixIt.Change {
                 )
 
             @unknown default:
-                fatalError()
+                fatalError("Unknown kind of source edit")
         #endif
         }
     }
