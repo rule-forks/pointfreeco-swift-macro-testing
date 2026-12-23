@@ -1,5 +1,5 @@
 public import InlineSnapshotTesting
-@_spi(Internals) @preconcurrency import SnapshotTesting
+@_spi(Internals) import SnapshotTesting
 import SwiftDiagnostics
 import SwiftOperators
 import SwiftParser
