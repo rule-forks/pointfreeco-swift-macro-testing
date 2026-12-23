@@ -138,7 +138,7 @@ private func _assertMacro(
             )
             return
         }
-        do {
+        do throws(any Swift.Error) {
             var origSourceFile = Parser.parse(source: try originalSource())
             if let foldedSourceFile = try OperatorTable.standardOperators.foldAll(origSourceFile).as(
                 SourceFileSyntax.self
