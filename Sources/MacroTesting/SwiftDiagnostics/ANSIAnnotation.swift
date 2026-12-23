@@ -17,35 +17,18 @@ import SwiftSyntax
 import SwiftSyntaxMacroExpansion
 
 struct ANSIAnnotation {
-    enum Color: UInt8 {
-        case normal = 0
-        case black = 30
-        case red = 31
-        case green = 32
-        case yellow = 33
-        case blue = 34
-        case magenta = 35
-        case cyan = 36
-        case white = 37
-        case `default` = 39
-    }
-
-    enum Trait: UInt8 {
-        case normal = 0
-        case bold = 1
-        case underline = 4
-    }
-
     var color: Color
     var trait: Trait
-
-    var code: String {
-        "\u{001B}[\(trait.rawValue);\(color.rawValue)m"
-    }
 
     init(color: Color, trait: Trait = .normal) {
         self.color = color
         self.trait = trait
+    }
+}
+
+extension ANSIAnnotation {
+    var code: String {
+        "\u{001B}[\(trait.rawValue);\(color.rawValue)m"
     }
 
     func withTrait(_ trait: Trait) -> Self {

@@ -56,11 +56,12 @@ import XCTest
     renamed: "withMacroTesting(indentationWidth:record:macros:operation:)"
 )
 @_disfavoredOverload
+@concurrent
 public func withMacroTesting<R>(
     indentationWidth: Trivia? = nil,
     isRecording: Bool? = nil,
     macros: [String: any Macro.Type]? = nil,
-    operation: () async throws -> R
+    operation: @concurrent () async throws -> R
 ) async rethrows {
     var configuration = MacroTestingConfiguration.current
     if let indentationWidth { configuration.indentationWidth = indentationWidth }
@@ -126,11 +127,12 @@ public func withMacroTesting<R>(
     renamed: "withMacroTesting(indentationWidth:record:macros:operation:)"
 )
 @_disfavoredOverload
+@concurrent
 public func withMacroTesting<R>(
     indentationWidth: Trivia? = nil,
     isRecording: Bool? = nil,
     macros: [any Macro.Type],
-    operation: () async throws -> R
+    operation: @concurrent () async throws -> R
 ) async rethrows {
     try await withMacroTesting(
         indentationWidth: indentationWidth,

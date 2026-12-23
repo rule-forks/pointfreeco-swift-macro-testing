@@ -1,5 +1,5 @@
 #if canImport(Testing) && compiler(>=6)
-    public import SnapshotTesting
+    @_spi(Internals) public import SnapshotTesting
     public import SwiftSyntax
     public import SwiftSyntaxMacroExpansion
     public import SwiftSyntaxMacros
@@ -64,7 +64,7 @@
             public func provideScope(
                 for test: Test,
                 testCase: Test.Case?,
-                performing function: () async throws -> Void
+                performing function: @Sendable @concurrent () async throws -> Void
             ) async throws {
                 try await MacroTestingConfiguration.$current.withValue(configuration) {
                     try await SnapshotTestingConfiguration.$current.withValue(

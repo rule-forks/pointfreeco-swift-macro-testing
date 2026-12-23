@@ -60,26 +60,22 @@ struct DiagnosticsFormatter {
 
 extension DiagnosticsFormatter {
 
-    private struct AnnotatedSourceLine {
+    fileprivate struct AnnotatedSourceLine {
         var diagnostics: [Diagnostic]
         var sourceString: String
 
         var suffixText: String
-
-        var isFreeOfAnnotations: Bool {
-            return diagnostics.isEmpty && suffixText.isEmpty
-        }
     }
 
     static func annotatedSource(
+        context: BasicMacroExpansionContext,
         tree: some SyntaxProtocol,
         diags: [Diagnostic],
-        context: BasicMacroExpansionContext,
         contextSize: Int = 2,
         colorize: Bool = false
     ) -> String {
         let formatter = DiagnosticsFormatter(contextSize: contextSize, colorize: colorize)
-        return formatter.annotatedSource(tree: tree, diags: diags, context: context)
+        return formatter.annotatedSource(context: context, tree: tree, diags: diags)
     }
 
     private func colorizeSourceLine(
@@ -160,9 +156,9 @@ extension DiagnosticsFormatter {
     }
 
     func annotatedSource(
+        context: BasicMacroExpansionContext,
         tree: some SyntaxProtocol,
         diags: [Diagnostic],
-        context: BasicMacroExpansionContext,
         indentString: String,
         suffixTexts: [AbsolutePosition: String],
         sourceLocationConverter: SourceLocationConverter? = nil
@@ -302,14 +298,14 @@ extension DiagnosticsFormatter {
     }
 
     func annotatedSource(
+        context: BasicMacroExpansionContext,
         tree: some SyntaxProtocol,
-        diags: [Diagnostic],
-        context: BasicMacroExpansionContext
+        diags: [Diagnostic]
     ) -> String {
         return annotatedSource(
+            context: context,
             tree: tree,
             diags: diags,
-            context: context,
             indentString: "",
             suffixTexts: [:]
         )
@@ -347,5 +343,11 @@ extension DiagnosticsFormatter {
 
     func colorizeBufferOutline(_ text: String) -> String {
         colorizeIfRequested(text, annotation: .bufferOutline)
+    }
+}
+
+extension DiagnosticsFormatter.AnnotatedSourceLine {
+    var isFreeOfAnnotations: Bool {
+        return diagnostics.isEmpty && suffixText.isEmpty
     }
 }
