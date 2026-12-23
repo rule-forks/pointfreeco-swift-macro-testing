@@ -114,7 +114,6 @@ private func _assertMacro(
     #endif
     _withMacroTesting(indentationWidth: indentationWidth, record: record, macros: macros) {
         guard let macros, !macros.isEmpty else {
-            // swiftlint:disable no_xctestcase_subclass
             recordIssue(
                 """
                 No macros configured for this assertion. Pass a mapping to this function, e.g.:
@@ -137,7 +136,6 @@ private func _assertMacro(
                 line: line,
                 column: column
             )
-            // swiftlint:enable no_xctestcase_subclass
             return
         }
         do {
@@ -615,7 +613,7 @@ public func withMacroTesting<R>(
 extension Snapshotting where Value == String, Format == String {
     fileprivate static let _lines = Snapshotting(
         pathExtension: "txt",
-        diffing: Diffing(
+        diffing: Diffing.diff(
             toData: { Data($0.utf8) },
             fromData: { String(decoding: $0, as: UTF8.self) }
         ) { old, new in
@@ -658,10 +656,7 @@ extension Snapshotting where Value == String, Format == String {
                 }
             }
 
-            let attachment = XCTAttachment(
-                data: Data(result.utf8),
-                uniformTypeIdentifier: "public.patch-file"
-            )
+            let attachment = DiffAttachment.data(Data(result.utf8), name: "difference.patch")
             return (result, [attachment])
         }
     )
