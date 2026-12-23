@@ -315,7 +315,7 @@ extension DiagnosticsFormatter {
         )
     }
 
-    private func colorizeIfRequested(_ message: any DiagnosticMessage) -> String {
+    private func colorizeIfRequested(_ message: some DiagnosticMessage) -> String {
         switch message.severity {
         case .error:
             let annotation = ANSIAnnotation(color: .red, trait: .bold)
