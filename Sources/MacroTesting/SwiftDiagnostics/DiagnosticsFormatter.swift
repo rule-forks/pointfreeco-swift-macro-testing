@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift.org open source project
 //
@@ -8,7 +8,7 @@
 // See https://swift.org/LICENSE.txt for license information
 // See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // Changed by rule.codes from the original. The changes are in the history of this repository.
 
@@ -48,6 +48,18 @@ extension Sequence where Element == Range<Int> {
 
 struct DiagnosticsFormatter {
 
+    let contextSize: Int
+
+    let colorize: Bool
+
+    init(contextSize: Int = 2, colorize: Bool = false) {
+        self.contextSize = contextSize
+        self.colorize = colorize
+    }
+}
+
+extension DiagnosticsFormatter {
+
     private struct AnnotatedSourceLine {
         var diagnostics: [Diagnostic]
         var sourceString: String
@@ -57,15 +69,6 @@ struct DiagnosticsFormatter {
         var isFreeOfAnnotations: Bool {
             return diagnostics.isEmpty && suffixText.isEmpty
         }
-    }
-
-    let contextSize: Int
-
-    let colorize: Bool
-
-    init(contextSize: Int = 2, colorize: Bool = false) {
-        self.contextSize = contextSize
-        self.colorize = colorize
     }
 
     static func annotatedSource(
@@ -356,58 +359,5 @@ struct DiagnosticsFormatter {
 
     func colorizeBufferOutline(_ text: String) -> String {
         colorizeIfRequested(text, annotation: .bufferOutline)
-    }
-}
-
-struct ANSIAnnotation {
-    enum Color: UInt8 {
-        case normal = 0
-        case black = 30
-        case red = 31
-        case green = 32
-        case yellow = 33
-        case blue = 34
-        case magenta = 35
-        case cyan = 36
-        case white = 37
-        case `default` = 39
-    }
-
-    enum Trait: UInt8 {
-        case normal = 0
-        case bold = 1
-        case underline = 4
-    }
-
-    var color: Color
-    var trait: Trait
-
-    var code: String {
-        "\u{001B}[\(trait.rawValue);\(color.rawValue)m"
-    }
-
-    init(color: Color, trait: Trait = .normal) {
-        self.color = color
-        self.trait = trait
-    }
-
-    func withTrait(_ trait: Trait) -> Self {
-        return ANSIAnnotation(color: self.color, trait: trait)
-    }
-
-    func applied(to message: String) -> String {
-        return "\(code)\(message)\(ANSIAnnotation.normal.code)"
-    }
-
-    static var normal: ANSIAnnotation {
-        self.init(color: .normal, trait: .normal)
-    }
-
-    static var bufferOutline: ANSIAnnotation {
-        ANSIAnnotation(color: .cyan, trait: .normal)
-    }
-
-    static var sourceHighlight: ANSIAnnotation {
-        ANSIAnnotation(color: .default, trait: .underline)
     }
 }
