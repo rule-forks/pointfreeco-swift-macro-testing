@@ -38,10 +38,11 @@ let package = Package(
             name: "MacroTestingTests",
             dependencies: [
                 .target(name: "MacroTesting")
-            ]
+            ],
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )
 
 for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
