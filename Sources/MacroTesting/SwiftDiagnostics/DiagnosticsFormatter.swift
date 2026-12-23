@@ -170,10 +170,12 @@ struct DiagnosticsFormatter {
 
         var annotatedSourceLines = [AnnotatedSourceLine]()
 
+        let diagsByLine = Dictionary(grouping: diags) { diag in
+            diag.location(converter: slc).line
+        }
+
         for (sourceLineIndex, sourceLine) in slc.sourceLines.enumerated() {
-            let diagsForLine = diags.filter { diag in
-                return diag.location(converter: slc).line == (sourceLineIndex + 1)
-            }
+            let diagsForLine = diagsByLine[sourceLineIndex + 1] ?? []
             let suffixText = suffixTexts.compactMap { position, text in
                 if slc.location(for: position).line == (sourceLineIndex + 1) {
                     return text
@@ -216,15 +218,14 @@ struct DiagnosticsFormatter {
 
         var hasLineBeenSkipped = false
 
+        var pendingRanges = rangesToPrint.mergingOverlappingRanges()[...]
+
         let maxNumberOfDigits = String(annotatedSourceLines.count).count
 
         for (lineIndex, annotatedLine) in annotatedSourceLines.enumerated() {
             let lineNumber = lineIndex + 1
-            guard
-                rangesToPrint.contains(where: { range in
-                    range.contains(lineNumber)
-                })
-            else {
+            pendingRanges = pendingRanges.drop { $0.upperBound <= lineNumber }
+            guard pendingRanges.first?.contains(lineNumber) == true else {
                 hasLineBeenSkipped = true
                 continue
             }
