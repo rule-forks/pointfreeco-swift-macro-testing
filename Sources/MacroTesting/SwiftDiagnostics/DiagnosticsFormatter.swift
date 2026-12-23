@@ -157,7 +157,6 @@ struct DiagnosticsFormatter {
     }
 
     func annotatedSource(
-        fileName: String?,
         tree: some SyntaxProtocol,
         diags: [Diagnostic],
         context: BasicMacroExpansionContext,
@@ -166,7 +165,7 @@ struct DiagnosticsFormatter {
         sourceLocationConverter: SourceLocationConverter? = nil
     ) -> String {
         let slc =
-            sourceLocationConverter ?? SourceLocationConverter(fileName: fileName ?? "", tree: tree)
+            sourceLocationConverter ?? SourceLocationConverter(fileName: "", tree: tree)
 
         var annotatedSourceLines = [AnnotatedSourceLine]()
 
@@ -204,17 +203,6 @@ struct DiagnosticsFormatter {
         }
 
         var annotatedSource = ""
-
-        if let fileName {
-            let header = colorizeBufferOutline("===")
-            let firstLine =
-                1
-                + (annotatedSourceLines.firstIndex { sourceLine in
-                    !sourceLine.isFreeOfAnnotations
-                } ?? 0)
-
-            annotatedSource.append("\(indentString)\(header) \(fileName):\(firstLine) \(header)\n")
-        }
 
         var hasLineBeenSkipped = false
 
@@ -316,7 +304,6 @@ struct DiagnosticsFormatter {
         context: BasicMacroExpansionContext
     ) -> String {
         return annotatedSource(
-            fileName: nil,
             tree: tree,
             diags: diags,
             context: context,
