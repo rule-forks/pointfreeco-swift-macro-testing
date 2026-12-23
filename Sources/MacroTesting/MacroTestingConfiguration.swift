@@ -206,9 +206,9 @@ private func _assertMacro(
                 let diagnostics =
                     DiagnosticsFormatter
                     .annotatedSource(
+                        context: context,
                         tree: origSourceFile,
                         diags: allDiagnostics.map(anchor),
-                        context: context,
                         contextSize: lineCount
                     )
                     .description

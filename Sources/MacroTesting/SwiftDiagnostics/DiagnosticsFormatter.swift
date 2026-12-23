@@ -72,14 +72,14 @@ extension DiagnosticsFormatter {
     }
 
     static func annotatedSource(
+        context: BasicMacroExpansionContext,
         tree: some SyntaxProtocol,
         diags: [Diagnostic],
-        context: BasicMacroExpansionContext,
         contextSize: Int = 2,
         colorize: Bool = false
     ) -> String {
         let formatter = DiagnosticsFormatter(contextSize: contextSize, colorize: colorize)
-        return formatter.annotatedSource(tree: tree, diags: diags, context: context)
+        return formatter.annotatedSource(context: context, tree: tree, diags: diags)
     }
 
     private func colorizeSourceLine(
@@ -160,9 +160,9 @@ extension DiagnosticsFormatter {
     }
 
     func annotatedSource(
+        context: BasicMacroExpansionContext,
         tree: some SyntaxProtocol,
         diags: [Diagnostic],
-        context: BasicMacroExpansionContext,
         indentString: String,
         suffixTexts: [AbsolutePosition: String],
         sourceLocationConverter: SourceLocationConverter? = nil
@@ -302,14 +302,14 @@ extension DiagnosticsFormatter {
     }
 
     func annotatedSource(
+        context: BasicMacroExpansionContext,
         tree: some SyntaxProtocol,
-        diags: [Diagnostic],
-        context: BasicMacroExpansionContext
+        diags: [Diagnostic]
     ) -> String {
         return annotatedSource(
+            context: context,
             tree: tree,
             diags: diags,
-            context: context,
             indentString: "",
             suffixTexts: [:]
         )
