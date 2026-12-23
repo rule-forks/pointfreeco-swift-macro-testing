@@ -209,9 +209,9 @@ struct DiagnosticsFormatter {
             let header = colorizeBufferOutline("===")
             let firstLine =
                 1
-                + (annotatedSourceLines.enumerated().first { _, sourceLine in
+                + (annotatedSourceLines.firstIndex { sourceLine in
                     !sourceLine.isFreeOfAnnotations
-                }?.offset ?? 0)
+                } ?? 0)
 
             annotatedSource.append("\(indentString)\(header) \(fileName):\(firstLine) \(header)\n")
         }
