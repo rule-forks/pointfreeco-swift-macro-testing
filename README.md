@@ -1,8 +1,8 @@
 # pointfreeco-swift-macro-testing
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [pointfreeco/swift-macro-testing](https://github.com/pointfreeco/swift-macro-testing) 0.7.0: its API over rule.codes' packages. Not affiliated with pointfreeco.
 
-A fork of `pointfreeco/swift-macro-testing`. Not affiliated with `pointfreeco`.
+The original is the work of pointfreeco, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). A part of it is under the Apache 2.0 licence (`LICENSE-APACHE`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of Point-Free's [swift-macro-testing](https://github.com/pointfreeco/swift-macro-testing) 0.7.0, over rule.codes.
 
@@ -44,6 +44,12 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 No rule.codes package depends on this one.
 
+## Notice
+
+The names, documentation and the code marked above as Point-Free's are Point-Free's, under the MIT licence in `LICENSE-MIT`. Three files under `Sources/MacroTesting` come from Apple's swift-syntax (`DiagnosticsFormatter.swift`, `SourceEdit.swift` and `FixItApplier.swift`), under the Apache 2.0 licence with the Runtime Library Exception in `LICENSE-APACHE`. Their headers say that rule.codes changed them. Each file that comes from the upstream keeps its header.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation and the code marked above as Point-Free's are Point-Free's, under the MIT licence in `LICENSE-MIT`. Three files under `Sources/MacroTesting` come from Apple's swift-syntax (`DiagnosticsFormatter.swift`, `SourceEdit.swift` and `FixItApplier.swift`), under the Apache 2.0 licence with the Runtime Library Exception in `LICENSE-APACHE`. Their headers say that rule.codes changed them. Each file that comes from the upstream keeps its header.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
+- A part of the original: the Apache 2.0 licence (`LICENSE-APACHE`).
